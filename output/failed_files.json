@@ -1,0 +1,7 @@
+[
+  {
+    "file": "Portfolio_Snapshot_Q2_2025.pdf",
+    "error": "EntityResolutionError",
+    "detail": "\n  ENTITY RESOLUTION FAILED\n    Raw name    : 'Portfolio Snapshot'\n    Report date : Q2 2025\n\n    Active aliases on this date:\n      - Apex Freight Solutions Inc. (FLEET_001)\n      - ApexFreight (FLEET_001)\n      - CarbonTrack (CARB_001)\n      - CarbonTrack Analytics (CARB_001)\n      - CarbonTrack Analytics Corp. (CARB_001)\n      - ClearPay (CLRP_001)\n      - ClearPay Technologies (CLRP_001)\n      - ClearPay Technologies Ltd. (CLRP_001)\n      - ConstructIQ (CIQT_001)\n      - ConstructIQ Solutions (CIQT_001)\n      - ConstructIQ Solutions Inc. (CIQT_001)\n      - FleetLink (FLEET_001)\n      - LendBridge (LEND_001)\n      - LendBridge Capital (LEND_001)\n      - LendBridge Capital Corp. (LEND_001)\n      - MediSight (MEDI_001)\n      - MediSight Data Platform (MEDI_001)\n      - MediSight Data Platform Inc. (MEDI_001)\n      - NovaCloud (NOVA_001)\n      - NovaCloud Analytics (NOVA_001)\n      - NovaCloud Analytics Inc. (NOVA_001)\n      - PeopleFlow (PEOP_001)\n      - PeopleFlow HR Systems (PEOP_001)\n      - PeopleFlow HR Systems Ltd. (PEOP_001)\n      - TalentVault (TALV_001)\n      - TalentVault Inc. (TALV_001)\n\n    ACTION REQUIRED: add 'Portfolio Snapshot' to company_master.yaml."
+  }
+]

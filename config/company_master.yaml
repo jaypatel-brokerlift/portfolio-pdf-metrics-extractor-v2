@@ -1,0 +1,175 @@
+# =============================================================================
+# Portfolio Company Master Registry
+# =============================================================================
+# This is the single source of truth for company identity.
+# Every pipeline record references company_id — never raw name strings.
+#
+# Rules:
+#   - valid_to: null  →  alias is still active
+#   - Add a new alias entry when a company rebrands; do NOT edit existing ones
+#   - Never delete entries; mark companies inactive with active: false
+# =============================================================================
+
+companies:
+
+  - company_id: FLEET_001
+    canonical_name: "FleetLink / ApexFreight"
+    current_legal_name: "Apex Freight Solutions Inc."
+    sector: "Freight / Logistics"
+    currency: USD
+    active: true
+    notes: "Rebranded from FleetLink Logistics Network to Apex Freight Solutions Inc. on 1 April 2025. Same operating business."
+    known_names:
+      - name: "FleetLink Logistics Network"
+        valid_from: "2020-01-01"
+        valid_to: "2025-03-31"
+      - name: "FleetLink"
+        valid_from: "2020-01-01"
+        valid_to: "2025-06-30"  # extended: FleetLink_Q2_2025.pdf filed under old name post-rebrand
+      - name: "Apex Freight Solutions Inc."
+        valid_from: "2025-04-01"
+        valid_to: null
+      - name: "ApexFreight"
+        valid_from: "2025-04-01"
+        valid_to: null
+
+  - company_id: CARB_001
+    canonical_name: "CarbonTrack"
+    current_legal_name: "CarbonTrack Analytics Corp."
+    sector: "ESG / CleanTech"
+    currency: USD
+    active: true
+    notes: ""
+    known_names:
+      - name: "CarbonTrack Analytics Corp."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "CarbonTrack Analytics"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "CarbonTrack"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: CLRP_001
+    canonical_name: "ClearPay"
+    current_legal_name: "ClearPay Technologies Ltd."
+    sector: "B2B Payments"
+    currency: USD
+    active: true
+    notes: "Holds U.S. money transmitter licence in 42+ states."
+    known_names:
+      - name: "ClearPay Technologies Ltd."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "ClearPay Technologies"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "ClearPay"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: CIQT_001
+    canonical_name: "ConstructIQ"
+    current_legal_name: "ConstructIQ Solutions Inc."
+    sector: "B2B SaaS"
+    currency: USD
+    active: true
+    notes: "Series B process under evaluation as of Q2 2025."
+    known_names:
+      - name: "ConstructIQ Solutions Inc."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "ConstructIQ Solutions"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "ConstructIQ"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: LEND_001
+    canonical_name: "LendBridge"
+    current_legal_name: "LendBridge Capital Corp."
+    sector: "Specialty Finance"
+    currency: USD
+    active: true
+    notes: "Specialty finance platform; working capital lines to SMEs."
+    known_names:
+      - name: "LendBridge Capital Corp."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "LendBridge Capital"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "LendBridge"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: MEDI_001
+    canonical_name: "MediSight"
+    current_legal_name: "MediSight Data Platform Inc."
+    sector: "Healthcare SaaS"
+    currency: USD
+    active: true
+    notes: "Multi-year contracts priced by data volume and facility count."
+    known_names:
+      - name: "MediSight Data Platform Inc."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "MediSight Data Platform"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "MediSight"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: NOVA_001
+    canonical_name: "NovaCloud"
+    current_legal_name: "NovaCloud Analytics Inc."
+    sector: "B2B SaaS"
+    currency: USD
+    active: true
+    notes: "Revenue label changed from 'Total Billings' to 'Recognized Revenue' from Q3 2024."
+    known_names:
+      - name: "NovaCloud Analytics Inc."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "NovaCloud Analytics"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "NovaCloud"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: PEOP_001
+    canonical_name: "PeopleFlow"
+    current_legal_name: "PeopleFlow HR Systems Ltd."
+    sector: "B2B SaaS"
+    currency: GBP
+    active: true
+    notes: "GBP reporting. NRR computed in GBP but labelled 'Net Dollar Retention' for cross-portfolio comparability."
+    known_names:
+      - name: "PeopleFlow HR Systems Ltd."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "PeopleFlow HR Systems"
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "PeopleFlow"
+        valid_from: "2020-01-01"
+        valid_to: null
+
+  - company_id: TALV_001
+    canonical_name: "TalentVault"
+    current_legal_name: "TalentVault Inc."
+    sector: "B2B SaaS"
+    currency: USD
+    active: true
+    notes: "AI-powered talent intelligence platform."
+    known_names:
+      - name: "TalentVault Inc."
+        valid_from: "2020-01-01"
+        valid_to: null
+      - name: "TalentVault"
+        valid_from: "2020-01-01"
+        valid_to: null

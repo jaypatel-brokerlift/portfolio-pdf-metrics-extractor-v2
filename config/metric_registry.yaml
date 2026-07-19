@@ -1,0 +1,222 @@
+# =============================================================================
+# Portfolio Metric Schema Registry
+# =============================================================================
+# Defines what each metric canonically means, which companies deviate,
+# and when definitions change.
+#
+# comparability_flag:
+#   OK              - matches the canonical definition
+#   PARTIAL         - same concept, minor differences (directionally comparable)
+#   NOT_COMPARABLE  - different concept entirely (do NOT chart with peers)
+#
+# Versioning rule:
+#   `version` + `version_history` are OPTIONAL. Add them only when the
+#   CANONICAL definition actually changes (rename, calculation, unit).
+#   Adding/removing a per-company override does NOT bump the version -
+#   overrides carry their own `from_date`.
+#   When present, version_history is append-only: never edit a historical
+#   entry, just add a new row with the cutover date. Records extracted
+#   under v1 stay on v1 forever.
+#   When absent, schema_version on stamped records defaults to 1.
+#
+# company_overrides shape (dated, evidence-anchored):
+#   COMPANY_ID:
+#     - from_date: YYYY-MM-DD            # first period the override applies
+#       definition: "..."
+#       comparability_flag: OK | PARTIAL | NOT_COMPARABLE
+#       note: "..."
+#       evidence: "<source PDF + footnote>"
+#   Records with report_date < earliest from_date stamp OK (no override
+#   active yet). Append a new entry (don't edit existing ones) when the
+#   company changes its definition - same append-only rule as version_history.
+# =============================================================================
+
+metrics:
+
+  # --- Revenue --------------------------------------------------------------
+  revenue:
+    canonical_name: "Recognized Revenue"
+    unit: currency
+    description: "Revenue recognized in the period."
+    known_aliases:
+      - "Total Recognized Revenue"
+      - "Quarterly Revenue"
+      - "Quarterly Recognized Revenue"
+      - "Net Revenue"
+      - "Platform Revenue"
+      - "Gross Transaction Revenue"
+      - "Total Billings"           # NovaCloud pre-Q3 2024 label
+    company_overrides: {}
+
+  # --- GROSS MARGIN - the canonical example -----------------------------------
+  # Four companies define this differently. A dashboard that shows them
+  # side-by-side without flagging is quietly wrong.
+  gross_margin_pct:
+    canonical_name: "Gross Margin %"
+    unit: percent
+    description: "Revenue minus direct cost of revenue, divided by revenue."
+    known_aliases: ["Gross Margin", "GM%", "Gross Profit Margin"]
+    company_overrides:
+      MEDI_001:
+        - from_date: "2024-10-01"
+          definition: "Excludes implementation and customer success costs."
+          comparability_flag: PARTIAL
+          note: "Overstates vs SaaS peers by est. 3-5pp."
+          evidence: "MediSight_Q4_2024.pdf footnote (3)"
+      LEND_001:
+        - from_date: "2024-04-01"
+          definition: "Net interest income minus cost of funds only."
+          comparability_flag: NOT_COMPARABLE
+          note: "Do NOT compare to SaaS gross margin - different concept entirely."
+          evidence: "LendBridge_Q2_2024.pdf footnote (3)"
+      PEOP_001:
+        - from_date: "2024-10-01"
+          definition: "Cloud hosting only; customer success sits in OpEx."
+          comparability_flag: PARTIAL
+          note: "Overstates vs peers by est. 2-4pp."
+          evidence: "PeopleFlow_Q4_2024.pdf footnote (4)"
+      CLRP_001:
+        - from_date: "2025-04-01"
+          definition: "Excludes platform-access and implementation revenue from denominator."
+          comparability_flag: PARTIAL
+          note: "Denominator narrower than Total Recognized Revenue."
+          evidence: "ClearPay_Q2_2025.pdf footnote (2) (analyst extension to GM denominator)"
+      CARB_001:
+        - from_date: "2025-04-01"
+          definition: "Excludes customer success and data science costs."
+          comparability_flag: PARTIAL
+          note: "Overstates vs peers that load CS into cost of revenue."
+          evidence: "CarbonTrack_Q2_2025.pdf footnote (3)"
+
+  # --- ARR ------------------------------------------------------------------
+  arr:
+    canonical_name: "Annual Recurring Revenue"
+    unit: currency
+    description: "Annualized value of recurring contracts at period end."
+    known_aliases:
+      - "Contracted ARR"
+      - "Contracted Annual Recurring Revenue"
+      - "Subscription ARR"
+      - "End-of-Period ARR"
+      - "ARR (End of Period)"
+      - "ARR"
+    company_overrides:
+      PEOP_001:
+        - from_date: "2024-10-01"
+          definition: "Reported in GBP; no FX translation applied."
+          comparability_flag: PARTIAL
+          note: "Convert to USD at period-end spot before comparing to USD peers."
+          evidence: "PeopleFlow_Q4_2024.pdf footnote (1)"
+
+  # --- NRR ------------------------------------------------------------------
+  nrr_pct:
+    canonical_name: "Net Revenue Retention %"
+    unit: percent
+    description: "Revenue from existing customers (incl. expansion/churn) over start-period revenue."
+    known_aliases:
+      - "NRR"
+      - "Net Revenue Retention"
+      - "Net Dollar Retention"
+      - "Net Pound Retention"      # PeopleFlow uses GBP but labels as NDR
+      - "NDR"
+    company_overrides:
+      PEOP_001:
+        - from_date: "2024-10-01"
+          definition: "Computed in GBP; label maintained for cross-portfolio comparability."
+          comparability_flag: OK
+          note: "No FX conversion applied - flag the nominal label to analysts."
+          evidence: "PeopleFlow_Q4_2024.pdf footnote (2)"
+
+  # --- CREDIT LOSS RATE - the versioned-rename example ----------------------
+  # Q2-Q3 2024: LendBridge called it 'Net Charge-off Rate'.
+  # Q4 2024+:   Renamed to 'Credit Loss Rate' (same calculation).
+  credit_loss_rate_pct:
+    canonical_name: "Credit Loss Rate %"
+    unit: percent
+    description: "Net charge-offs / average gross loan book, LTM."
+    known_aliases:
+      - "Credit Loss Rate"          # LendBridge Q4 2024 onward
+      - "Credit Loss Rate (LTM)"
+      - "Net Charge-off Rate"       # LendBridge Q2-Q3 2024
+      - "Net Charge-off Rate (LTM)"
+    company_overrides: {}
+    version: 2
+    version_history:
+      - { version: 1, date: "2024-01-01", change: "Registered as 'Net Charge-off Rate'." }
+      - { version: 2, date: "2024-10-01", change: "LendBridge renamed to 'Credit Loss Rate' in Q4 2024 - identical calculation." }
+
+  # --- Secondary metrics - no overrides, just canonical definitions ----------
+  logo_churn_pct:
+    canonical_name: "Logo Churn %"
+    unit: percent
+    description: "Logos lost / logos at start of period, LTM."
+    known_aliases: ["Logo Churn", "Annual Logo Churn", "Logo Churn (LTM)"]
+    company_overrides: {}
+
+  headcount:
+    canonical_name: "Total Headcount"
+    unit: count
+    description: "FTE employees at period end."
+    known_aliases: ["Total Headcount", "FTE", "Employees"]
+    company_overrides: {}
+
+  cash_balance:
+    canonical_name: "Cash Balance"
+    unit: currency
+    description: "Cash and cash equivalents at period end."
+    known_aliases: ["Cash Balance", "Cash & Equivalents", "Cash and Equivalents", "Cash & Restricted Cash"]
+    company_overrides:
+      CLRP_001:
+        - from_date: "2025-04-01"
+          definition: "Includes segregated client float held under money transmitter rules."
+          comparability_flag: PARTIAL
+          note: "Exclude restricted portion for runway calculations."
+          evidence: "ClearPay_Q2_2025.pdf footnote (3)"
+
+  monthly_net_burn:
+    canonical_name: "Monthly Net Burn"
+    unit: currency
+    description: "Monthly operating cash outflow (excludes non-cash items)."
+    known_aliases: ["Monthly Net Burn", "Net Burn"]
+    company_overrides: {}
+
+  loan_book_gross:
+    canonical_name: "Total Loan Book (Gross)"
+    unit: currency
+    description: "Gross outstanding loan principal at period end."
+    known_aliases: ["Total Loan Book", "Total Loan Book (gross)", "Gross Loan Book"]
+    company_overrides: {}
+
+  net_interest_margin_pct:
+    canonical_name: "Net Interest Margin %"
+    unit: percent
+    description: "(Interest income - interest expense) / average earning assets."
+    known_aliases: ["Net Interest Margin", "NIM"]
+    company_overrides: {}
+
+  take_rate_pct:
+    canonical_name: "Take Rate %"
+    unit: percent
+    description: "Net platform revenue / gross transaction volume."
+    known_aliases: ["Average Take Rate", "Effective Take Rate", "Take Rate"]
+    company_overrides:
+      CLRP_001:
+        - from_date: "2025-04-01"
+          definition: "Numerator excludes platform-access and implementation revenue."
+          comparability_flag: PARTIAL
+          note: "Understates monetization per dollar of TPV."
+          evidence: "ClearPay_Q2_2025.pdf footnote (2)"
+
+  completed_shipments:
+    canonical_name: "Completed Shipments"
+    unit: count
+    description: "Shipments delivered in the period."
+    known_aliases: ["Completed Shipments"]
+    company_overrides: {}
+
+  total_payment_volume:
+    canonical_name: "Total Payment Volume (TPV)"
+    unit: currency
+    description: "Gross dollar value of processed transactions (not revenue)."
+    known_aliases: ["Total Payment Volume", "TPV"]
+    company_overrides: {}

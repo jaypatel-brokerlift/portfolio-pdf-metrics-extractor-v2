@@ -1,0 +1,83 @@
+================================================================
+  ASSUMPTIONS — Portfolio Metrics Extraction (POC)
+================================================================
+What I had to assume to scope this to a 1–2 hour exercise.
+Each one is a deliberate trade-off, not an oversight.
+
+----------------------------------------------------------------
+INPUT FORMAT
+----------------------------------------------------------------
+1.  Filenames are the source of truth for company + period.
+    Pattern: <Company>_Q<n>_<YYYY>.pdf  (e.g. FleetLink_Q2_2025.pdf).
+    Anything outside that pattern is treated as "Unknown" period.
+
+2.  PDFs are text-native (not scanned images).
+    pdfplumber extracts text directly. Scanned PDFs would silently
+    produce empty rows — no OCR fallback.
+
+3.  Reports are English-language and quarterly (Q1–Q4 + year).
+    Annual reports, monthly memos, or non-English PDFs are out of scope.
+
+4.  Number formats: K / M / B suffixes ("9.3M", "1.28M"), or plain
+    digits with commas ("1,180"). Spelled-out forms like
+    "9.3 million" or "one hundred employees" are not handled.
+
+5.  Currency symbols are $ or £ only — covers USD and GBP, the only
+    two reporting currencies in the corpus. EUR / CAD / etc. would
+    need adding to the regex character class [\$\xa3].
+
+----------------------------------------------------------------
+EXTRACTION
+----------------------------------------------------------------
+6.  The metric label and its value appear on the same line.
+    Regex bridges up to 30 chars of decoration ("(LTM)", "(USD)") but
+    deliberately does NOT cross newlines.
+
+7.  When a company reports both a sub-total and a total
+    (e.g. FleetLink "Recognized Revenue" 8.6M vs "Total Recognized
+    Revenue" 9.3M), the more specific label is listed first in the
+    pattern table so it wins. This is the "specificity beats
+    generality" rule that makes the extractor work across the
+    portfolio's labelling chaos.
+
+8.  Accounting-style negatives like "($0.95M)" for burn are stored
+    as positive numbers. Burn is conventionally a positive monthly
+    outflow; the leading "(" is consumed by the regex.
+
+----------------------------------------------------------------
+IDENTITY & SCHEMA
+----------------------------------------------------------------
+9.  Each company has exactly one entry per (period). One PDF per
+    company per quarter. No de-duplication logic if the same file
+    appears twice in the input folder.
+
+10. Company master and metric registry are human-curated YAML.
+    A new portfolio company = a YAML edit + rerun. A new metric
+    label seen in the wild = add to `known_aliases`. This is
+    intentional — keeps definitions reviewable in PR.
+
+11. Fuzzy matching threshold of 0.82 is calibrated for a 9-company
+    portfolio. Scales to ~50 companies; beyond that, false positives
+    risk merging distinct entities.
+
+12. The metric registry's "version-as-of-date" rule means historical
+    rows keep the schema_version that was live when they were
+    extracted. Definition changes do NOT silently restate history.
+
+----------------------------------------------------------------
+SCOPING DECISIONS
+----------------------------------------------------------------
+13. Every *.pdf in the input folder is treated as a single-company
+    investor report. The caller is responsible for not dropping
+    rollups, the spec PDF, or other non-report files into the input
+    directory. Anything that doesn't match the filename pattern
+    `<Company>_Q<n>_<YYYY>.pdf` will fail entity resolution loudly
+    and be recorded in failed_files.json.
+
+14. No FX conversion. PeopleFlow GBP values sit alongside USD peers
+    in the output. The metric registry flags this on ARR via a
+    `PARTIAL` comparability note; the consumer is expected to convert.
+
+15. The append-only IngestionStore (durability + restatement audit)
+    is built and tested but moved to `future_work/` to keep the
+    crawl-phase POC focused. Five-line wire-up if needed.
